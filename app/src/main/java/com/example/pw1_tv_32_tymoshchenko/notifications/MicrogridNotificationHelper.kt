@@ -1,6 +1,7 @@
 package com.example.pw1_tv_32_tymoshchenko.notifications
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -13,7 +14,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.pw1_tv_32_tymoshchenko.R
-import android.annotation.SuppressLint
 
 object MicrogridNotificationHelper {
 

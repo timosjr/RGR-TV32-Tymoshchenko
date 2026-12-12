@@ -31,11 +31,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pw1_tv_32_tymoshchenko.auth.AuthSession
 import com.example.pw1_tv_32_tymoshchenko.auth.formatCompactUserName
+import com.example.pw1_tv_32_tymoshchenko.notifications.MicrogridAlertCategory
+import com.example.pw1_tv_32_tymoshchenko.notifications.MicrogridNotificationHelper
+import com.example.pw1_tv_32_tymoshchenko.notifications.MicrogridNotificationStore
 import com.example.pw1_tv_32_tymoshchenko.ui.components.InfoRow
 import com.example.pw1_tv_32_tymoshchenko.ui.components.MicrogridTopBar
 import java.text.SimpleDateFormat
@@ -56,6 +60,8 @@ fun MicrogridSettingsScreen(
     onBack: () -> Unit,
     onOpenHttpErrorTest: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+
     var displayNameDraft by rememberSaveable(session.displayName) {
         mutableStateOf(session.displayName)
     }
@@ -261,12 +267,24 @@ fun MicrogridSettingsScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
+                            val notificationId = MicrogridNotificationStore.nextNotificationId()
+                            val detailText =
+                                "Канал оповіщень активний (пороги: ${if (thresholdAlertsEnabled) "Увімк." else "Вимк."})."
+
+                            MicrogridNotificationHelper.showInteractiveNotification(
+                                context = context,
+                                notificationId = notificationId,
+                                title = "Тестове сповіщення мікрогріду (#$notificationId)",
+                                message = detailText,
+                                category = MicrogridAlertCategory.THRESHOLD_ALERT
+                            )
+
                             alertLogs.add(
                                 0,
                                 AlertLogEntry(
                                     time = timeFormatter.format(Date()),
-                                    title = "Тестове сповіщення мікрогріду",
-                                    detail = "Канал оповіщень активний (пороги: ${if (thresholdAlertsEnabled) "Увімк." else "Вимк."})."
+                                    title = "Тестове сповіщення мікрогріду (#$notificationId)",
+                                    detail = detailText
                                 )
                             )
                         },
